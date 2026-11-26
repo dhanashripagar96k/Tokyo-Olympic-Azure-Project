@@ -22,7 +22,7 @@ flowchart LR
     end
     DBX["Azure Databricks<br/>PySpark notebook"]
     KV["Databricks secret scope<br/>(Azure Key Vault)"]
-    SYN["Azure Synapse Analytics<br/>tables and SQL analysis"]
+    SYN["Azure Synapse Analytics<br/>Lake Database + SQL in Synapse Studio"]
 
     SRC -->|HTTP linked service| ADF --> RAW
     RAW -->|mounted via service principal| DBX
@@ -35,7 +35,7 @@ flowchart LR
 | 1. Ingest | **Azure Data Factory** | Copy activities pull the 5 CSV files over HTTP into `raw-data/` in ADLS Gen2 |
 | 2. Store | **ADLS Gen2** | Hierarchical-namespace storage, split into `raw-data/` and `transformed-data/` zones |
 | 3. Transform | **Azure Databricks** | PySpark notebook mounts the lake with an **Azure AD service principal (OAuth)**, then cleans, analyses and writes the data |
-| 4. Serve | **Azure Synapse Analytics** | Tables are created over `transformed-data/` for SQL analysis |
+| 4. Analyse | **Azure Synapse Analytics** | Lake Database with tables on `transformed-data/`, queried with SQL in Synapse Studio |
 
 ---
 
@@ -73,6 +73,12 @@ flowchart LR
 
 ---
 
+## Analysis in Azure Synapse
+
+In Azure Synapse Analytics, I created a Lake Database with tables on the transformed data in ADLS Gen2 and ran SQL queries in Synapse Studio for analysis.
+
+---
+
 ## Repository Structure
 
 ```
@@ -91,7 +97,7 @@ flowchart LR
 3. **Access:** register an app (service principal) in Microsoft Entra ID and give it the **Storage Blob Data Contributor** role on the storage account.
 4. **Secrets:** store the client ID, client secret and tenant ID in Azure Key Vault and create a Databricks secret scope named `tokyo-olympic-scope`, using the keys `sp-client-id`, `sp-client-secret` and `tenant-id`.
 5. **Transform:** import the notebook into Databricks and run all cells.
-6. **Serve:** in Synapse Analytics, create a lake database or tables over `transformed-data/` and query them with SQL.
+6. **Analyse:** in Synapse Studio, create a Lake Database with tables on `transformed-data/` and query them with SQL.
 
 ---
 
